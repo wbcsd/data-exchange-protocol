@@ -9,12 +9,12 @@ In addition, for publishing a release:
   Update the Previous Version and TR links
 -->
 <pre class='metadata'>
-Text Macro: DATE 20251118
-Text Macro: VERSION 3.0.3
+Text Macro: DATE 20261217
+Text Macro: VERSION 3.0.4
 Text Macro: STATUS Release
 Title: Technical Specifications for PCF Data Exchange
 TR: https://wbcsd.github.io/tr/data-exchange-protocol/latest/
-Previous Version: https://wbcsd.github.io/tr/2025/data-exchange-protocol-20250430/
+Previous Version: https://wbcsd.github.io/tr/2025/data-exchange-protocol-20251118/
 Level: 1
 Status: LD
 Shortname: data-exchange-protocol
@@ -912,6 +912,139 @@ These namespaces allow systems and standards to consistently identify and catego
 
 
 
+
+
+# Company Identification # {#company-identifiers}
+
+<div class=note>Non-normative</div>
+
+Each ProductFootprint must identify the company that is the [=data owner=] through the <{ProductFootprint/companyIds}> property. Companies operate under many different identification schemes — tax registrations, regulatory identifiers, supply chain vendor codes — and trading partners do not always use the same schemes. Providing multiple identifiers increases the likelihood that a [=data recipient=] can unambiguously match the [=data owner=] to an entity in their own systems.
+
+This section describes how company identifier URNs should be constructed, using well-known standards where available and a custom `pact` namespace as a fallback.
+
+We recognize there are existing relevant namespaces and corresponding URN syntax specifications for identifying legal entities and organizations. These can either be IANA-registered namespaces or widely used industry standards. When company identification based on one or more of these standards is applicable, the corresponding namespaces should be used.
+
+
+## Company Identifier URNs ## {#company-identifier-urns}
+
+Each CompanyId MUST be a URN as specified in [[RFC8141]]. Accordingly, every URN conforms to the following syntax:
+
+```
+urn:namespace:namespace-specific-string
+```
+
+In determining which URN namespace and corresponding syntax to use, the data owner SHOULD follow the reasoning below:
+
+1. If an IANA-registered URN namespace exists and is applicable, this SHOULD be used. See [IANA Registered Namespaces](https://www.iana.org/assignments/urn-namespaces/urn-namespaces.xhtml) for existing specifications.
+
+2. If a widely used URN schema exists and is applicable, this SHOULD be used, for example the LEI (Legal Entity Identifier) or GLN (Global Location Number).
+
+3. If the data owner wishes to use a company identifier for which an existing URN specification does not exist, the data owner SHOULD use the following format:
+
+    ```
+    urn:pact:company:customcode:$identifier-type$:$id$
+    ```
+
+    - `urn:pact:company:customcode`: is the fixed sub-string to identify this as a custom PACT company code.
+
+    - `$identifier-type$` defines the kind of company identifier being specified. This brings clarity to the recipient to understand what kind of identifier is provided.
+
+    - `$id$` is the actual identifier value within this context.
+
+    The following `$identifier-type$` values are recommended.
+
+    <table class="data">
+    <thead>
+      <tr>
+        <td nowrap>`$identifier-type$`
+        <td>Description
+        <td>Notes
+    <tbody>
+      <tr>
+        <td>`buyer-id`
+        <td>A company code assigned to the [=data owner=] by the [=data recipient=] (buyer).
+        <td>Use when the data recipient has issued a vendor or supplier code to identify the data owner in their systems.
+      <tr>
+        <td>`supplier-id`
+        <td>A company code set by the [=data owner=] (supplier) itself.
+        <td>Use when the data owner uses their own internal code to identify themselves to trading partners.
+    </table>
+
+    This is a non-exhaustive list of `$identifier-type$`. Organizations may contact PACT to propose additional `$identifier-type$` values for consideration.
+
+
+### Examples
+
+Below is a list of examples of <{ProductFootprint/companyIds}> as used in the <{ProductFootprint}> data type, clarifying the use of well-known and custom URN namespaces for identifying companies.
+
+<table class="data">
+<thead>
+<tr>
+  <td>Company ID type
+  <td>Example
+<tbody>
+<tr>
+  <td>LEI (Legal Entity Identifier)
+
+  <td>
+  The Legal Entity Identifier (LEI) is a 20-character alphanumeric code based on [[!ISO17442]], uniquely identifying legally distinct entities. It is the globally preferred identifier for legal entities in regulatory and supply-chain contexts. See [gleif.org](https://www.gleif.org/)
+
+  ```json
+  ["urn:lei:5493001KJTIIGC8Y1R12"]
+  ```
+<tr>
+  <td>DUNS Number
+
+  <td>
+  The Data Universal Numbering System (DUNS) number is a nine-digit identifier assigned by Dun & Bradstreet to uniquely identify a business entity. Widely used in procurement and supply-chain systems. See [dnb.com](https://www.dnb.com/duns.html)
+
+  ```json
+  ["urn:duns:123456789"]
+  ```
+<tr>
+  <td>GS1 GLN (Global Location Number)
+
+  <td>
+  The Global Location Number (GLN) is a GS1 identifier used to identify parties and locations in the supply chain. See [gs1.org](https://www.gs1.org/standards/id-keys/gln)
+
+  ```json
+  ["urn:gs1:gln:4000001000005"]
+  ```
+<tr>
+  <td>
+  Custom buyer-assigned code
+
+  <td>
+  A vendor code assigned to the data owner by a trading partner (buyer), using the `pact` namespace.
+
+  ```json
+  ["urn:pact:company:customcode:buyer-id:4321"]
+  ```
+<tr>
+  <td>
+  Custom supplier-own code
+
+  <td>
+  The data owner’s own internal code by which they are known to trading partners, using the `pact` namespace.
+
+  ```json
+  ["urn:pact:company:customcode:supplier-id:6789"]
+  ```
+<tr>
+  <td>Combined
+
+  <td>
+  A data owner may provide multiple identifiers. Here an organization identified by both an LEI and a buyer-assigned vendor code:
+
+  ```json
+  ["urn:lei:5493001KJTIIGC8Y1R12",
+  "urn:pact:company:customcode:buyer-id:4321"]
+  ```
+</table>
+
+
+
+
 # Examples # {#api-examples}
 
 <div class=note>Non-normative</div>
@@ -1073,6 +1206,11 @@ content-length: 0
 
 
 # Appendix A: Changelog # {#changelog}
+
+## Version 3.0.4 (December 17, 2026) ## {#changelog-3.0.4}
+
+Patch release:
+- Added section on [Company Identifiers](#company-identifiers)
 
 ## Version 3.0.3 (November 18, 2025) ## {#changelog-3.0.3}
 
@@ -1438,6 +1576,13 @@ The following changes have been applied for version 1.0.1
     "authors": [],
     "href": "https://openid.net/specs/openid-connect-discovery-1_0.html",
     "title": "OpenID Connect Discovery 1.0 incorporating errata set 1"
+  },
+  "ISO17442": {
+    "authors": [],
+    "href": "https://www.iso.org/standard/78829.html",
+    "title": "ISO 17442-1:2020 Financial services — Legal entity identifier (LEI) — Part 1: Assignment",
+    "status": "IS",
+    "publisher": "ISO"
   }
 }
 </pre>
